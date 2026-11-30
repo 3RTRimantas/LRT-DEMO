@@ -62,10 +62,6 @@ class _ArticleReaderScreenState extends State<ArticleReaderScreen> {
       secondsRead: _secondsRead,
     ));
     _audioPlayer.dispose();
-      articleId: widget.article.id,
-      userId: _auth.userId,
-      secondsRead: _secondsRead,
-    );
     if (context.mounted) {
       context.read<ArticlesBloc>().add(const RefreshArticles());
     }

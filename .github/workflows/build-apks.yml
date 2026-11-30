@@ -92,6 +92,8 @@ jobs:
              "$DEMO/android/app/src/main/java/com/collector_app/GemiusPackage.java" \
              android/app/src/main/java/com/collector_app/
           sed -i 's/namespace "com.collectorapp"/namespace "com.collector_app"/; s/applicationId "com.collectorapp"/applicationId "com.collector_app"/' android/app/build.gradle
+          sed -i 's/compileSdkVersion = 34/compileSdkVersion = 35/' android/build.gradle
+          echo "android.suppressUnsupportedCompileSdk=35" >> android/gradle.properties
           sed -i 's#<application#<uses-permission android:name="android.permission.INTERNET"/>\n    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION"/>\n    <application#' android/app/src/main/AndroidManifest.xml
 
       - name: Build APK (release, debug-signed)
