@@ -41,6 +41,7 @@ jobs:
           cp /tmp/demo-keep/MainActivity.java android/app/src/main/java/com/demo/reader_app/MainActivity.java
           sed -i 's#<application#<uses-permission android:name="android.permission.INTERNET"/>\n    <application#' android/app/src/main/AndroidManifest.xml
           sed -i 's/id "org.jetbrains.kotlin.android" version "1.8.22"/id "org.jetbrains.kotlin.android" version "2.1.0"/' android/settings.gradle
+          sed -i 's#applicationId "com.demo.reader_app"#applicationId "com.demo.reader_app"\n            manifestPlaceholders = [auth0Domain: "demo.auth0.com", auth0Scheme: "demo"]#' android/app/build.gradle
 
       - name: Build APK (release, debug-signed)
         run: |
@@ -92,6 +93,7 @@ jobs:
              "$DEMO/android/app/src/main/java/com/collector_app/GemiusPackage.java" \
              android/app/src/main/java/com/collector_app/
           sed -i 's/namespace "com.collectorapp"/namespace "com.collector_app"/; s/applicationId "com.collectorapp"/applicationId "com.collector_app"/' android/app/build.gradle
+          sed -i 's#applicationId "com.collector_app"#applicationId "com.collector_app"\n            manifestPlaceholders = [auth0Domain: "demo.auth0.com", auth0Scheme: "demo"]#' android/app/build.gradle
           sed -i 's/compileSdkVersion = 34/compileSdkVersion = 35/' android/build.gradle
           echo "android.suppressUnsupportedCompileSdk=35" >> android/gradle.properties
           sed -i 's#<application#<uses-permission android:name="android.permission.INTERNET"/>\n    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION"/>\n    <application#' android/app/src/main/AndroidManifest.xml
