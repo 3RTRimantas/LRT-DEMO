@@ -41,7 +41,7 @@ jobs:
           cp /tmp/demo-keep/MainActivity.java android/app/src/main/java/com/demo/reader_app/MainActivity.java
           sed -i 's#<application#<uses-permission android:name="android.permission.INTERNET"/>\n    <application#' android/app/src/main/AndroidManifest.xml
           sed -i 's/id "org.jetbrains.kotlin.android" version "1.8.22"/id "org.jetbrains.kotlin.android" version "2.1.0"/' android/settings.gradle
-          sed -i 's#applicationId = "com.demo.reader_app"#applicationId = "com.demo.reader_app"\n            manifestPlaceholders = [auth0Domain: "demo.auth0.com", auth0Scheme: "demo"]#' android/app/build.gradle
+          sed -i 's#applicationId = "com.demo.reader_app"#applicationId = "com.demo.reader_app"\n            manifestPlaceholders = [auth0Domain: "demo.auth0.com", auth0Scheme: "demo", applicationName: "android.app.Application"]#' android/app/build.gradle
           grep -n manifestPlaceholders android/app/build.gradle
 
       - name: Build APK (release, debug-signed)
@@ -88,10 +88,10 @@ jobs:
           mkdir -p android/app/src/main/java/com/collector_app
           sed 's/package com.collectorapp/package com.collector_app/; s/"CollectorApp"/"collector_app"/' \
             "$KT_DIR/MainActivity.kt" > android/app/src/main/java/com/collector_app/MainActivity.kt
-          rm -rf "$KT_DIR"
           sed -e 's/package com.collectorapp/package com.collector_app/' \
               -e 's|// add(MyReactNativePackage())|add(GemiusPackage())|' \
             "$KT_DIR/MainApplication.kt" > android/app/src/main/java/com/collector_app/MainApplication.kt
+          rm -rf "$KT_DIR"
           cp "$DEMO/android/app/src/main/java/com/collector_app/GemiusModule.java" \
              "$DEMO/android/app/src/main/java/com/collector_app/GemiusPackage.java" \
              android/app/src/main/java/com/collector_app/
