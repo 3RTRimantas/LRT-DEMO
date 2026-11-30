@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:video_player/video_player.dart';
 
@@ -21,21 +23,28 @@ class _VideoScreenState extends State<VideoScreen> {
   @override
   void initState() {
     super.initState();
-    _controller = VideoPlayerController.networkUrl(Uri.parse(widget.article.videoUrl!))
-      ..initialize().then((_) {
-        setState(() {});
-        _controller.play();
-        _gemius.trackMediaEvent(mediaId: widget.article.id, action: 'play', positionSeconds: 0);
-      });
+    _controller = VideoPlayerController.networkUrl(Uri.parse(widget.article.videoUrl!));
+    _controller.initialize().then((_) {
+      if (!mounted) return;
+      setState(() {});
+      _controller.play();
+      unawaited(_gemius.trackMediaEvent(
+        mediaId: widget.article.id,
+        action: 'play',
+        positionSeconds: 0,
+      ));
+    }).catchError((Object _) {});
   }
 
   @override
   void dispose() {
-    _gemius.trackMediaEvent(
-      mediaId: widget.article.id,
-      action: 'stop',
-      positionSeconds: _controller.value.position.inSeconds,
-    );
+    unawaited(_gemius
+        .trackMediaEvent(
+          mediaId: widget.article.id,
+          action: 'stop',
+          positionSeconds: _controller.value.position.inSeconds,
+        )
+        .catchError((Object _) {}));
     _controller.dispose();
     super.dispose();
   }

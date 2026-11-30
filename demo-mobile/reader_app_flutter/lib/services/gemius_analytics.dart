@@ -16,17 +16,21 @@ class GemiusAnalytics {
   final String _collectorUrl = 'https://gadm.example.hit.gemius.pl/ppgemius.js-collector';
 
   Future<void> trackPageView(String pageName, {Map<String, String>? extra}) async {
-    await _client.post(
-      Uri.parse(_collectorUrl),
-      headers: {'Content-Type': 'application/json'},
-      body: jsonEncode({
-        'siteId': siteId,
-        'event': 'pageview',
-        'page': pageName,
-        'timestamp': DateTime.now().toUtc().toIso8601String(),
-        ...?extra,
-      }),
-    );
+    try {
+      await _client.post(
+        Uri.parse(_collectorUrl),
+        headers: {'Content-Type': 'application/json'},
+        body: jsonEncode({
+          'siteId': siteId,
+          'event': 'pageview',
+          'page': pageName,
+          'timestamp': DateTime.now().toUtc().toIso8601String(),
+          ...?extra,
+        }),
+      );
+    } catch (_) {
+      // Demo galinis taškas gali būti nepasiekiamas — įvykis praleidžiamas
+    }
   }
 
   Future<void> trackMediaEvent({

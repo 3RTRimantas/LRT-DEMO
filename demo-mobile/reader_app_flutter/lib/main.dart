@@ -14,8 +14,12 @@ import 'services/rest_api_client.dart';
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
-  // Firebase integracijos inicijavimas
-  await Firebase.initializeApp();
+  // Firebase integracijos inicijavimas (demo režimu gali būti be konfigūracijos)
+  try {
+    await Firebase.initializeApp();
+  } catch (_) {
+    // Firebase priemonės veiks tik su realia konfigūracija; demo tęsiamas be jų
+  }
 
   // Lokali NoSQL (Hive) inicijavimas
   final store = NoSqlStore();

@@ -35,10 +35,22 @@ export function CollectScreen({ auth, gemius }: Props): React.JSX.Element {
       operatorId: auth.operatorId,
     };
 
-    await gemius.trackEvent('sample_submitted', { sampleType: sample.sampleType });
-    await store.saveSample(sample);
+    try {
+      await gemius.trackEvent('sample_submitted', { sampleType: sample.sampleType });
+    } catch (_) {
+      // Demo galiniai taškai gali būti nepasiekiami
+    }
+    try {
+      await store.saveSample(sample);
+    } catch (_) {
+      // Cloud Firestore be konfigūracijos — lieka lokali saugykla
+    }
     await store.cacheLocally(sample.id, JSON.stringify(sample));
-    await rest.submitSample(sample);
+    try {
+      await rest.submitSample(sample);
+    } catch (_) {
+      // REST API demo režimu gali būti nepasiekiamas
+    }
     setValue('');
   };
 

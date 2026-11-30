@@ -1,0 +1,106 @@
+name: Build demo APKs
+
+on:
+  push:
+    branches:
+      - 'vibe/**'
+      - 'main'
+    paths:
+      - 'demo-mobile/**'
+      - '.github/workflows/build-apks.yml'
+  workflow_dispatch:
+
+jobs:
+  reader-flutter-apk:
+    name: Flutter reader APK
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.24.5'
+          channel: stable
+          cache: true
+
+      - name: Scaffold Android project
+        run: |
+          cd demo-mobile/reader_app_flutter
+          mkdir -p /tmp/demo-keep
+          cp android/app/src/main/java/com/demo/reader_app/MainActivity.java /tmp/demo-keep/MainActivity.java
+          rm -rf android ios
+          flutter create . --org com.demo --project-name reader_app --platforms android
+          rm android/app/src/main/kotlin/com/demo/reader_app/MainActivity.kt
+          mkdir -p android/app/src/main/java/com/demo/reader_app
+          cp /tmp/demo-keep/MainActivity.java android/app/src/main/java/com/demo/reader_app/MainActivity.java
+          sed -i 's#<application#<uses-permission android:name="android.permission.INTERNET"/>\n    <application#' android/app/src/main/AndroidManifest.xml
+
+      - name: Build APK (release, debug-signed)
+        run: |
+          cd demo-mobile/reader_app_flutter
+          flutter pub get
+          flutter build apk --release
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: reader-app-apk
+          path: demo-mobile/reader_app_flutter/build/app/outputs/flutter-apk/app-release.apk
+          if-no-files-found: error
+
+  collector-rn-apk:
+    name: React Native collector APK
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '18'
+
+      - name: Scaffold React Native project with demo sources
+        run: |
+          cd demo-mobile
+          npx --yes @react-native-community/cli@12.3.7 init CollectorApp --version 0.73.6 --skip-install --install-pods false
+          cd CollectorApp
+          DEMO=../collector_app_react_native
+          cp "$DEMO/App.tsx" App.tsx
+          cp "$DEMO/index.js" index.js
+          cp "$DEMO/tsconfig.json" .
+          cp -r "$DEMO/src" .
+          npm install react-native-auth0@^3.2.0 @react-native-firebase/app@^19.2.2 @react-native-firebase/firestore@^19.2.2 @react-native-firebase/analytics@^19.2.2 react-native-video@^6.2.1 react-native-track-player@^4.1.1 axios@^1.6.8 @react-native-async-storage/async-storage@^1.23.1
+          npm install --save-dev typescript@^5.4.5 @types/react@^18.2.67
+          JAVA_DIR=android/app/src/main/java/com/collectorapp
+          sed 's/package com.collectorapp;/package com.collector_app;/; s/return "CollectorApp";/return "collector_app";/' \
+            "$JAVA_DIR/MainActivity.java" > /tmp/MainActivity.java
+          rm -rf "$JAVA_DIR"
+          mkdir -p android/app/src/main/java/com/collector_app
+          cp /tmp/MainActivity.java android/app/src/main/java/com/collector_app/MainActivity.java
+          cp "$DEMO/android/app/src/main/java/com/collector_app/MainApplication.java" \
+             "$DEMO/android/app/src/main/java/com/collector_app/GemiusModule.java" \
+             "$DEMO/android/app/src/main/java/com/collector_app/GemiusPackage.java" \
+             android/app/src/main/java/com/collector_app/
+          sed -i 's/namespace "com.collectorapp"/namespace "com.collector_app"/; s/applicationId "com.collectorapp"/applicationId "com.collector_app"/' android/app/build.gradle
+          sed -i 's#<application#<uses-permission android:name="android.permission.INTERNET"/>\n    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION"/>\n    <application#' android/app/src/main/AndroidManifest.xml
+
+      - name: Build APK (release, debug-signed)
+        run: |
+          cd demo-mobile/CollectorApp/android
+          ./gradlew assembleRelease --no-daemon
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: collector-app-apk
+          path: demo-mobile/CollectorApp/android/app/build/outputs/apk/release/app-release.apk
+          if-no-files-found: error

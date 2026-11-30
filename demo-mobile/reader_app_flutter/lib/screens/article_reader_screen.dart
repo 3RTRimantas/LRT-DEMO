@@ -38,20 +38,30 @@ class _ArticleReaderScreenState extends State<ArticleReaderScreen> {
     _timer = Timer.periodic(const Duration(seconds: 1), (_) => _secondsRead++);
 
     if (widget.article.audioUrl != null) {
-      _audioPlayer.play(UrlSource(widget.article.audioUrl!));
+      unawaited(
+        _audioPlayer.play(UrlSource(widget.article.audioUrl!)).catchError((Object _) {}),
+      );
     }
   }
 
   @override
   void dispose() {
     _timer?.cancel();
-    _audioPlayer.dispose();
-    _api.sendReadingEvent(
+    unawaited(
+      _api
+          .sendReadingEvent(
+            articleId: widget.article.id,
+            userId: _auth.userId,
+            secondsRead: _secondsRead,
+          )
+          .catchError((Object _) {}),
+    );
+    unawaited(_firestore.logReadingSession(
       articleId: widget.article.id,
       userId: _auth.userId,
       secondsRead: _secondsRead,
-    );
-    _firestore.logReadingSession(
+    ));
+    _audioPlayer.dispose();
       articleId: widget.article.id,
       userId: _auth.userId,
       secondsRead: _secondsRead,
