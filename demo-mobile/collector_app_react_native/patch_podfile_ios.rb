@@ -10,8 +10,8 @@ unless s.include?('use_modular_headers!')
 end
 
 unless s.include?("pod 'gRPC-Core'")
-  s = s.gsub(/^(\s*use_native_modules!\s*)$/) do
-    $1 + "\n  pod 'gRPC-Core', :modular_headers => false\n  pod 'gRPC-C++', :modular_headers => false\n  pod 'BoringSSL-GRPC', :modular_headers => false"
+  s = s.sub(/use_native_modules!/) do |m|
+    m + "\n  pod 'gRPC-Core', :modular_headers => false\n  pod 'gRPC-C++', :modular_headers => false\n  pod 'BoringSSL-GRPC', :modular_headers => false"
   end
 end
 

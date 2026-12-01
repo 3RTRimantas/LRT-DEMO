@@ -52,10 +52,27 @@ mkdir collector-x && cd collector-x && unzip ../collector-artifact/app-release.a
 | Audio player | react-native-track-player (doublesymmetry) | `strings classes*.dex \| grep -c doublesymmetry` (410) |
 | YouTube grotuvas | react-native-youtube-iframe (JS) + react-native-webview (natyvus) | `strings assets/index.android.bundle \| grep react-native-youtube-iframe` (1); `grep vgwe2jNPmEo` (1); `strings classes*.dex \| grep 'Lcom/reactnativecommunity/webview/'` |
 
-## 3. Objektinė dalis (Objective-C) — ne APK viduje
+## 3. Objektinė dalis (Objective-C) — patikrinta .ipa viduje ✅
 
-iOS `.m` failai (`GemiusTracker.m`, RN `GemiusModule.m`) kompiliuojami tik į iOS `.ipa`. Jie patikrimi šaltiniuose:
-`reader_app_flutter/ios/Runner/GemiusTracker.{h,m}`, `collector_app_react_native/ios/CollectorApp/GemiusModule.{h,m}`.
+iOS `.m` failai (`GemiusTracker.m`, RN `GemiusModule.m`) kompiliuojami tik į iOS `.ipa` (nepasirašyta, dekompiliavimui).
+CI workflow: `.github/workflows/build-apks.yml` → artifact'ai `reader-app-ipa`, `collector-app-ipa`.
+
+**ReaderApp.ipa patikrinta** (run 46642212455, artifact `reader-app-ipa`):
+
+```bash
+gh run download 46642212455 --repo 3RTRimantas/LRT-DEMO -n reader-app-ipa
+unzip ReaderApp.ipa -d ipa && cd ipa/Payload/Runner.app
+strings Runner | grep GemiusTracker
+```
+
+Rezultatas:
+- `+[GemiusTracker setupWithSiteId:]`, `+[GemiusTracker trackScreen:]` — ObjC klasės metodai
+- `__OBJC_$_CLASS_METHODS_GemiusTracker`, `GemiusTracker.m` — ObjC metaduomenys ir šaltinio nuoroda
+- `[GemiusTracker] inicializuota su siteId: %@`, `[GemiusTracker] pageview: %@ (siteId: %@)` — demo logai
+- Firebase: `FirebaseCore`, `FirebaseFirestore`, `FirebaseFirestoreInternal` bundle'ai viduje
+
+Pastaba: `.ipa` nepasirašyta (`CODE_SIGNING_ALLOWED=NO`) — Apple reikalauja developer paskyros pasirašymui
+instaliacijai į realų įrenginį, bet dekompiliavimui (`strings`/`otool`/`class-dump` Mach-O binarajoje) tai netrukdo.
 
 ## Rekomenduojami įrankiai
 
