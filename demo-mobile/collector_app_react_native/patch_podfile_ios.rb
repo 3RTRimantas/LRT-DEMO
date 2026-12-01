@@ -48,6 +48,13 @@ unless s.include?('xcode26 fix')
       end
       proj.save
     end
+
+    Dir.glob('Pods/Target Support Files/**/*.xcconfig').each do |f|
+      next unless File.file?(f)
+      c = File.read(f)
+      n = c.gsub(/-weak_framework "?FirebaseFirestoreInternal"?/, '')
+      File.write(f, n) if n != c
+    end
 PATCH
   end
 end
