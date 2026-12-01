@@ -74,6 +74,24 @@ Rezultatas:
 Pastaba: `.ipa` nepasirašyta (`CODE_SIGNING_ALLOWED=NO`) — Apple reikalauja developer paskyros pasirašymui
 instaliacijai į realų įrenginį, bet dekompiliavimui (`strings`/`otool`/`class-dump` Mach-O binarajoje) tai netrukdo.
 
+**CollectorApp.ipa patikrinta** (run 46739522201, artifact `collector-app-ipa`):
+
+```bash
+gh run download 46739522201 --repo 3RTRimantas/LRT-DEMO -n collector-app-ipa
+unzip CollectorApp.ipa -d ipa && cd ipa/Payload/CollectorApp.app
+strings CollectorApp | grep GemiusModule
+```
+
+Rezultatas:
+- `+[GemiusModule load]`, `+[GemiusModule moduleName]`, `-[GemiusModule constantsToExport]` — ObjC klasės metodai
+- `[GemiusModule] setup siteId=%@`, `[GemiusModule] ivykis: %@ | %@` — demo logai
+- `RCTVideo` — 1042 atitikmenys (react-native-video ObjC/Swift dalis)
+- `Auth0` — 3217 atitikmenys (react-native-auth0)
+- `RNTrackPlayer` / `TrackPlayerModule` — react-native-track-player
+- `FIRApp*` (Firebase), `RCTBridge`/`RCTRootView` (React Native branduolys)
+
+ReaderApp.ipa iš to paties run'o: `strings Runner | grep GemiusTracker` — 12 atitikmenų.
+
 Pastaba del CI: GitHub macOS arm64 runner'iai kartais neprieinami del pajegumu apribojimu ("The job was not
 acquired by Runner of type hosted even after multiple attempts") - tokiais atvejais pakanka pakartoti builda
 (naujas push arba "Re-run failed jobs").
@@ -87,8 +105,6 @@ macOS arm64 runneriu paklausuma didelis - kartais reikia keliu bandymu.
 
 ## Patikros rezultatas
 
-Visi README technologijų žemėlapyje išvardinti reikalavimai rasti dekompiliuotose APK: ✅
+Visi README technologijų žemėlapyje išvardinti reikalavimai rasti dekompiliuotose APK ir IPA: ✅
 
-> IPA buildai: bandymas po GitHub macOS pajėgumų pertraukos (run 46723644279 atšauktas be runnerio).
-
-> Pakartotinis bandymas - macOS runner eile (run 46727401026 atsauktas be runnerio).
+> Abi .ipa (nepasirašytos) žalios nuo run 46739522201 — artifact'ai `reader-app-ipa` ir `collector-app-ipa`.
