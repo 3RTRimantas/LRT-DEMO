@@ -39,13 +39,15 @@ unless s.include?('xcode26 fix')
         end
       end
     end
-    installer.user_project.native_targets.each do |t|
-      t.build_configurations.each do |config|
-        config.build_settings['LIBRARY_SEARCH_PATHS'] = '$(inherited) "$(TOOLCHAIN_DIR)/usr/lib/swift/$(PLATFORM_NAME)" "$(DT_TOOLCHAIN_DIR)/usr/lib/swift/$(PLATFORM_NAME)"'
-        config.build_settings['OTHER_LDFLAGS'] = '$(inherited) -lswiftCompatibility50 -lswiftCompatibility51 -lswiftCompatibility56 -lswiftCompatibilityConcurrency -lswiftCompatibilityDynamicReplacements'
+    installer.aggregate_targets.map(&:user_project).uniq.each do |proj|
+      proj.native_targets.each do |t|
+        t.build_configurations.each do |config|
+          config.build_settings['LIBRARY_SEARCH_PATHS'] = '$(inherited) "$(TOOLCHAIN_DIR)/usr/lib/swift/$(PLATFORM_NAME)" "$(DT_TOOLCHAIN_DIR)/usr/lib/swift/$(PLATFORM_NAME)"'
+          config.build_settings['OTHER_LDFLAGS'] = '$(inherited) -lswiftCompatibility50 -lswiftCompatibility51 -lswiftCompatibility56 -lswiftCompatibilityConcurrency -lswiftCompatibilityDynamicReplacements'
+        end
       end
+      proj.save
     end
-    installer.user_project.save
 PATCH
   end
 end
