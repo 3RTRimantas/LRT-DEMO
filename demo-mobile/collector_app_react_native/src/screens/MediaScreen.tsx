@@ -1,10 +1,20 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Button, StyleSheet, View } from 'react-native';
+import {
+  Button,
+  ScrollView,
+  StyleSheet,
+  Text,
+  View,
+} from 'react-native';
 import Video, { VideoRef } from 'react-native-video';
+import YoutubePlayer from 'react-native-youtube-iframe';
 import TrackPlayer, { Capability } from 'react-native-track-player';
 
+const ABOUT_YOUTUBE_VIDEO_ID = 'vgwe2jNPmEo';
+
 /**
- * Video media player implementacija (react-native-video)
+ * Video media player implementacija (react-native-video),
+ * YouTube grotuvas (react-native-youtube-iframe + WebView)
  * ir Audio media player implementacija (react-native-track-player).
  */
 export function MediaScreen(): React.JSX.Element {
@@ -34,7 +44,11 @@ export function MediaScreen(): React.JSX.Element {
   }, []);
 
   return (
-    <View style={styles.container}>
+    <ScrollView contentContainerStyle={styles.container}>
+      <Text style={styles.sectionTitle}>YouTube įrašas (react-native-youtube-iframe)</Text>
+      <YoutubePlayer height={220} videoId={ABOUT_YOUTUBE_VIDEO_ID} />
+
+      <Text style={styles.sectionTitle}>Tiesioginis video (react-native-video)</Text>
       <Video
         ref={videoRef}
         source={{ uri: 'https://demo-cdn.example.com/media/sample.mp4' }}
@@ -42,6 +56,7 @@ export function MediaScreen(): React.JSX.Element {
         controls
         resizeMode="contain"
       />
+
       <View style={styles.audioControls}>
         <Button
           title="Audio: groti"
@@ -54,12 +69,13 @@ export function MediaScreen(): React.JSX.Element {
           onPress={() => void TrackPlayer.pause()}
         />
       </View>
-    </View>
+    </ScrollView>
   );
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, justifyContent: 'center', gap: 16 },
+  container: { paddingVertical: 16, gap: 16 },
+  sectionTitle: { fontSize: 14, fontWeight: '600', textAlign: 'center' },
   video: { width: '100%', aspectRatio: 16 / 9 },
   audioControls: { flexDirection: 'row', justifyContent: 'center', gap: 12 },
 });

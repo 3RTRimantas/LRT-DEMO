@@ -37,6 +37,14 @@ class NoSqlStore {
           'įvykių sekimu.',
       videoUrl: 'https://storage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4',
     ),
+    Article(
+      id: 'demo-4',
+      title: 'Apie save – YouTube video įrašas',
+      body: 'Šis straipsnis atidaro YouTube įterpintą grotuvą (WebView iframe). '
+          'youtube.com arba youtu.be nuoroda atpažįstama automatiškai ir jos '
+          'video atkūrimui naudojamas YouTube grotuvas vietoje video_player.',
+      videoUrl: 'https://www.youtube.com/watch?v=vgwe2jNPmEo',
+    ),
   ];
 
   Future<void> init() async {

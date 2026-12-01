@@ -34,6 +34,9 @@ dependencies:
   video_player: ^2.9.1
   audioplayers: ^6.1.0
 
+  # YouTube grotuvas (WebView iframe įterpinys)
+  webview_flutter: ^4.7.0
+
 dev_dependencies:
   flutter_test:
     sdk: flutter

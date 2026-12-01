@@ -82,7 +82,7 @@ jobs:
           cp "$DEMO/index.js" index.js
           cp "$DEMO/tsconfig.json" .
           cp -r "$DEMO/src" .
-          npm install react-native-auth0@^3.2.0 @react-native-firebase/app@^19.2.2 @react-native-firebase/firestore@^19.2.2 @react-native-firebase/analytics@^19.2.2 react-native-video@^6.2.1 react-native-track-player@^4.1.1 axios@^1.6.8 @react-native-async-storage/async-storage@^1.23.1
+          npm install react-native-auth0@^3.2.0 @react-native-firebase/app@^19.2.2 @react-native-firebase/firestore@^19.2.2 @react-native-firebase/analytics@^19.2.2 react-native-video@^6.2.1 react-native-track-player@^4.1.1 axios@^1.6.8 @react-native-async-storage/async-storage@^1.23.1 react-native-youtube-iframe@^2.3.0 react-native-webview@^13.2.2
           npm install --save-dev typescript@^5.4.5 @types/react@^18.2.67
           KT_DIR=$(find android/app/src/main -type d -name collectorapp | head -1)
           mkdir -p android/app/src/main/java/com/collector_app

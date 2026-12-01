@@ -18,6 +18,7 @@
 | Objective-C | `reader_app_flutter/ios/Runner/AppDelegate.{h,m}`, `GemiusTracker.{h,m}`, `collector_app_react_native/ios/CollectorApp/GemiusModule.{h,m}` |
 | JAVA | `reader_app_flutter/android/.../MainActivity.java`, `collector_app_react_native/android/.../{MainApplication,GemiusModule,GemiusPackage}.java` |
 | Video/Audio media player implementacijos | Flutter: `video_player` + `audioplayers` (`lib/screens/video_screen.dart`, `article_reader_screen.dart`); RN: `react-native-video` + `react-native-track-player` (`src/screens/MediaScreen.tsx`) |
+| YouTube grotuvas | Flutter: `webview_flutter` (YouTube iframe) `lib/screens/video_screen.dart`; RN: `react-native-youtube-iframe` + `react-native-webview` (`src/screens/MediaScreen.tsx`) |
 | Gemius priemonės | `reader_app_flutter/lib/services/gemius_analytics.dart`, `ios/Runner/GemiusTracker.{h,m}`, `collector_app_react_native/src/services/gemius.ts` + natyvūs moduliai (JAVA/ObjC) |
 | RestAPI priemonės | `reader_app_flutter/lib/services/rest_api_client.dart` (http), `collector_app_react_native/src/services/restApi.ts` (axios) |
 | Auth0 priemonės | `reader_app_flutter/lib/services/auth0_service.dart` (auth0_flutter), `collector_app_react_native/src/services/auth0.ts` (react-native-auth0) |
