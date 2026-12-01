@@ -1,6 +1,6 @@
 # Technologijų patikros kontrolinis sąrašas (APK dekompiliavimui)
 
-Šis sąrašas patikrintas su faktiniais CI sukurtais APK (run [46444428815](https://github.com/3RTRimantas/LRT-DEMO/actions/runs/46444428815)):
+Šis sąrašas patikrintas su faktiniais CI sukurtais APK (naujausias run [46607730809](https://github.com/3RTRimantas/LRT-DEMO/actions/runs/46607730809) su YouTube palaikymu; ankstesnis [46444428815](https://github.com/3RTRimantas/LRT-DEMO/actions/runs/46444428815)):
 `reader-app-apk/app-release.apk` (Flutter) ir `collector-app-apk/app-release.apk` (React Native).
 
 ## Paruošimas
@@ -32,6 +32,7 @@ mkdir collector-x && cd collector-x && unzip ../collector-artifact/app-release.a
 | Video player | video_player → ExoPlayer | `strings classes.dex \| grep -ci exoplayer` (162) |
 | Audio player | audioplayers Dart paketas | `strings lib/arm64-v8a/libapp.so \| grep package:audioplayers` (18) |
 | JAVA | `classes.dex` | `strings classes.dex \| grep 'Lcom/demo/reader_app/MainActivity;'` |
+| YouTube grotuvas (WebView) | Dart `webview_flutter` + įterpintas iframe su video ID | `strings lib/arm64-v8a/libapp.so \| grep -c package:webview_flutter` (14); `grep youtube.com/embed` (1); `grep vgwe2jNPmEo` (1); `strings classes.dex \| grep webviewflutter` |
 
 ## 2. Collector (React Native) — collector-app-apk
 
@@ -49,6 +50,7 @@ mkdir collector-x && cd collector-x && unzip ../collector-artifact/app-release.a
 | NoSQL (lokali AsyncStorage) | JS bundlas | `strings assets/index.android.bundle \| grep -c AsyncStorage` (4) |
 | Video player (media3/ExoPlayer) | `com.brentvatne.*` + `androidx.media3.*` | `strings classes*.dex \| grep 'Lcom/brentvatne/'`; `grep 'Landroidx/media3/'` |
 | Audio player | react-native-track-player (doublesymmetry) | `strings classes*.dex \| grep -c doublesymmetry` (410) |
+| YouTube grotuvas | react-native-youtube-iframe (JS) + react-native-webview (natyvus) | `strings assets/index.android.bundle \| grep react-native-youtube-iframe` (1); `grep vgwe2jNPmEo` (1); `strings classes*.dex \| grep 'Lcom/reactnativecommunity/webview/'` |
 
 ## 3. Objektinė dalis (Objective-C) — ne APK viduje
 
