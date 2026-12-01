@@ -134,6 +134,8 @@ jobs:
           rm -rf android ios
           flutter create . --org com.demo --project-name reader_app --platforms ios --ios-language objc
           cp /tmp/demo-ios/AppDelegate.h /tmp/demo-ios/AppDelegate.m /tmp/demo-ios/GemiusTracker.h /tmp/demo-ios/GemiusTracker.m ios/Runner/
+          sed -i "s/platform :ios, '12.0'/platform :ios, '13.0'/" ios/Podfile
+          sed -i 's/IPHONEOS_DEPLOYMENT_TARGET = 12.0/IPHONEOS_DEPLOYMENT_TARGET = 13.0/g' ios/Runner.xcodeproj/project.pbxproj
           ruby -rxcodeproj -e 'p=Xcodeproj::Project.open("ios/Runner.xcodeproj"); t=p.targets.first; g=p.main_group.groups.detect{|gr| gr.display_name=="Runner"}; abort("Runner group not found") unless g; %w[GemiusTracker.h GemiusTracker.m].each{|n| next if g.files.any?{|f| f.display_name==n}; r=g.new_reference(n); t.add_file_references([r]) unless n=="GemiusTracker.h"}; p.save'
 
       - name: Build iOS (release, no codesign)
@@ -178,6 +180,7 @@ jobs:
           npm install react-native-auth0@^3.2.0 @react-native-firebase/app@^19.2.2 @react-native-firebase/firestore@^19.2.2 @react-native-firebase/analytics@^19.2.2 react-native-video@^6.2.1 react-native-track-player@^4.1.1 axios@^1.6.8 @react-native-async-storage/async-storage@^1.23.1 react-native-youtube-iframe@^2.3.0 react-native-webview@^13.2.2
           npm install --save-dev typescript@^5.4.5 @types/react@^18.2.67
           cp "$DEMO/ios/CollectorApp/GemiusModule.h" "$DEMO/ios/CollectorApp/GemiusModule.m" ios/CollectorApp/
+          sed -i "s/platform :ios, '13.4'/platform :ios, '13.4'\\nuse_modular_headers!/" ios/Podfile
           ruby -rxcodeproj -e 'p=Xcodeproj::Project.open("ios/CollectorApp.xcodeproj"); t=p.targets.first; g=p.main_group.groups.detect{|gr| gr.display_name=="CollectorApp"}; abort("CollectorApp group not found") unless g; %w[GemiusModule.h GemiusModule.m].each{|n| next if g.files.any?{|f| f.display_name==n}; r=g.new_reference(n); t.add_file_references([r]) unless n=="GemiusModule.h"}; p.save'
 
       - name: Build iOS (release, no codesign)
