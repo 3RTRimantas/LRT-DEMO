@@ -142,6 +142,9 @@ jobs:
             s = s.sub(/^\s*#\s*platform :ios, '[\d.]+'/) { "platform :ios, '14.0'\nuse_modular_headers!" }
             s = "use_modular_headers!\n" + s unless s.include?("use_modular_headers!")
           end
+          s = s.gsub(/^(\s*flutter_install_all_ios_pods[^\n]*)$/) do
+            $1 + "\n  pod 'gRPC-Core', :modular_headers => false\n  pod 'BoringSSL-GRPC', :modular_headers => false"
+          end
           s = s.gsub(/^(\s*flutter_additional_ios_build_settings\(target\))\s*$/) do
             "#{$1}\n    target.build_configurations.each { |config| config.build_settings[\"OTHER_CFLAGS\"] = \"\$(inherited) -Wno-missing-template-arg-list-after-template-kw\" }"
           end
