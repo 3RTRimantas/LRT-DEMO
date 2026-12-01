@@ -72,6 +72,10 @@ jobs:
         with:
           node-version: '18'
 
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '18'
+
       - name: Scaffold React Native project with demo sources
         run: |
           cd demo-mobile
@@ -113,10 +117,10 @@ jobs:
           path: demo-mobile/CollectorApp/android/app/build/outputs/apk/release/app-release.apk
           if-no-files-found: error
 
-  reader-flutter-ipa:
-    name: Flutter reader IPA (unsigned)
+  ios-ipas:
+    name: iOS IPA builds (unsigned)
     runs-on: macos-latest
-    timeout-minutes: 60
+    timeout-minutes: 90
     steps:
       - uses: actions/checkout@v4
 
@@ -164,14 +168,6 @@ jobs:
           path: demo-mobile/reader_app_flutter/ipa/ReaderApp.ipa
           if-no-files-found: error
 
-  collector-rn-ipa:
-    name: React Native collector IPA (unsigned)
-    needs: reader-flutter-ipa
-    runs-on: macos-latest
-    timeout-minutes: 90
-    steps:
-      - uses: actions/checkout@v4
-
       - uses: actions/setup-node@v4
         with:
           node-version: '18'
@@ -192,7 +188,7 @@ jobs:
           ruby ../collector_app_react_native/patch_podfile_ios.rb
           ruby -rxcodeproj -e 'p=Xcodeproj::Project.open("ios/CollectorApp.xcodeproj"); t=p.targets.first; g=p.main_group.groups.detect{|gr| gr.display_name=="CollectorApp"}; abort("CollectorApp group not found") unless g; %w[GemiusModule.h GemiusModule.m].each{|n| next if g.files.any?{|f| f.display_name==n}; r=g.new_reference(n); t.add_file_references([r]) unless n=="GemiusModule.h"}; p.save'
 
-      - name: Build iOS (release, no codesign)
+      - name: Build RN iOS (release, no codesign)
         run: |
           cd demo-mobile/CollectorApp/ios
           pod install
