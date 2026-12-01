@@ -74,6 +74,10 @@ Rezultatas:
 Pastaba: `.ipa` nepasirašyta (`CODE_SIGNING_ALLOWED=NO`) — Apple reikalauja developer paskyros pasirašymui
 instaliacijai į realų įrenginį, bet dekompiliavimui (`strings`/`otool`/`class-dump` Mach-O binarajoje) tai netrukdo.
 
+Pastaba del CI: GitHub macOS arm64 runner'iai kartais neprieinami del pajegumu apribojimu ("The job was not
+acquired by Runner of type hosted even after multiple attempts") - tokiais atvejais pakanka pakartoti builda
+(naujas push arba "Re-run failed jobs").
+
 ## Rekomenduojami įrankiai
 
 - [jadx](https://github.com/skylot/jadx/releases) — `jadx-gui app-release.apk` (Java/dex peržiūrai)
