@@ -134,6 +134,14 @@ jobs:
           rm -rf android ios
           flutter create . --org com.demo --project-name reader_app --platforms ios --ios-language objc
           cp /tmp/demo-ios/AppDelegate.h /tmp/demo-ios/AppDelegate.m /tmp/demo-ios/GemiusTracker.h /tmp/demo-ios/GemiusTracker.m ios/Runner/
+          cat > ios/Runner/AppDelegate.h <<'EOF'
+          #import <Flutter/Flutter.h>
+          #import <UIKit/UIKit.h>
+
+          @interface AppDelegate : FlutterAppDelegate
+
+          @end
+          EOF
           sed -i '' 's/IPHONEOS_DEPLOYMENT_TARGET = 12.0/IPHONEOS_DEPLOYMENT_TARGET = 14.0/g' ios/Runner.xcodeproj/project.pbxproj
           ruby - <<'RUBY'
           p = "ios/Podfile"
@@ -172,6 +180,7 @@ jobs:
 
   collector-rn-ipa:
     name: React Native collector IPA (unsigned)
+    needs: reader-flutter-ipa
     runs-on: macos-latest
     timeout-minutes: 90
     steps:
