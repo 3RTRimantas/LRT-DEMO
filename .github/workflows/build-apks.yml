@@ -134,11 +134,19 @@ jobs:
           rm -rf android ios
           flutter create . --org com.demo --project-name reader_app --platforms ios --ios-language objc
           cp /tmp/demo-ios/AppDelegate.h /tmp/demo-ios/AppDelegate.m /tmp/demo-ios/GemiusTracker.h /tmp/demo-ios/GemiusTracker.m ios/Runner/
-          sed -i '' "s|# platform :ios, '12.0'|platform :ios, '14.0'|" ios/Podfile
           sed -i '' 's/IPHONEOS_DEPLOYMENT_TARGET = 12.0/IPHONEOS_DEPLOYMENT_TARGET = 14.0/g' ios/Runner.xcodeproj/project.pbxproj
-          perl -pi -e "s/^(platform :ios, '14\.0')$/$1\nuse_modular_headers!/" ios/Podfile
-          grep -q use_modular_headers ios/Podfile || echo 'use_modular_headers!' >> ios/Podfile
-          perl -pi -e "s/^(\s*flutter_additional_ios_build_settings\(target\))$/$1\n    target.build_configurations.each { |config| config.build_settings['OTHER_CFLAGS'] = '\$(inherited) -Wno-missing-template-arg-list-after-template-kw' }/" ios/Podfile
+          ruby - <<'RUBY'
+          p = "ios/Podfile"
+          s = File.read(p)
+          unless s.include?("use_modular_headers!")
+            s = s.sub(/^\s*#\s*platform :ios, '[\d.]+'/) { "platform :ios, '14.0'\nuse_modular_headers!" }
+            s = "use_modular_headers!\n" + s unless s.include?("use_modular_headers!")
+          end
+          s = s.gsub(/^(\s*flutter_additional_ios_build_settings\(target\))\s*$/) do
+            "#{$1}\n    target.build_configurations.each { |config| config.build_settings[\"OTHER_CFLAGS\"] = \"\$(inherited) -Wno-missing-template-arg-list-after-template-kw\" }"
+          end
+          File.write(p, s)
+          RUBY
           ruby -rxcodeproj -e 'p=Xcodeproj::Project.open("ios/Runner.xcodeproj"); t=p.targets.first; g=p.main_group.groups.detect{|gr| gr.display_name=="Runner"}; abort("Runner group not found") unless g; %w[GemiusTracker.h GemiusTracker.m].each{|n| next if g.files.any?{|f| f.display_name==n}; r=g.new_reference(n); t.add_file_references([r]) unless n=="GemiusTracker.h"}; p.save'
 
       - name: Build iOS (release, no codesign)
