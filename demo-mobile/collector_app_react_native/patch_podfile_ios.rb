@@ -27,6 +27,14 @@ unless s.include?('BoringSSL-GRPC fix')
       cleaned = flags.reject { |flag| flag == '-G' || flag.start_with?('-GCC_WARN_INHIBIT_ALL') }
       file.settings['COMPILER_FLAGS'] = cleaned.join(' ') unless cleaned == flags
     end
+    target.build_configurations.each do |config|
+      %w[OTHER_CFLAGS OTHER_CPLUSPLUSFLAGS].each do |key|
+        val = config.build_settings[key]
+        next unless val
+        cleaned = val.split.reject { |flag| flag == '-G' || flag.start_with?('-GCC_WARN_INHIBIT_ALL') }.join(' ')
+        config.build_settings[key] = cleaned unless cleaned == val
+      end
+    end
   end
 PATCH
   end

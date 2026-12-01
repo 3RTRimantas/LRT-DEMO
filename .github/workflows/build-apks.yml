@@ -191,7 +191,7 @@ jobs:
       - name: Build RN iOS (release, no codesign)
         run: |
           cd demo-mobile/CollectorApp/ios
-          pod install
+          NO_FLIPPER=1 pod install
           xcodebuild -workspace CollectorApp.xcworkspace -scheme CollectorApp -configuration Release -sdk iphoneos -derivedDataPath build CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO OTHER_CFLAGS='$(inherited) -Wno-missing-template-arg-list-after-template-kw' -quiet
           cd build/Build/Products/Release-iphoneos
           mkdir -p Payload
