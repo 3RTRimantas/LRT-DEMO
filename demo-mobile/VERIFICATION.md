@@ -77,6 +77,7 @@ instaliacijai į realų įrenginį, bet dekompiliavimui (`strings`/`otool`/`clas
 Pastaba del CI: GitHub macOS arm64 runner'iai kartais neprieinami del pajegumu apribojimu ("The job was not
 acquired by Runner of type hosted even after multiple attempts") - tokiais atvejais pakanka pakartoti builda
 (naujas push arba "Re-run failed jobs").
+macOS arm64 runneriu paklausuma didelis - kartais reikia keliu bandymu.
 
 ## Rekomenduojami įrankiai
 
