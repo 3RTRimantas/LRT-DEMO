@@ -144,7 +144,7 @@ jobs:
           EOF
           sed -i '' 's/IPHONEOS_DEPLOYMENT_TARGET = 12.0/IPHONEOS_DEPLOYMENT_TARGET = 14.0/g' ios/Runner.xcodeproj/project.pbxproj
           ruby patch_podfile.rb
-          ruby -rxcodeproj -e 'p=Xcodeproj::Project.open("ios/Runner.xcodeproj"); t=p.targets.first; g=p.main_group.groups.detect{|gr| gr.display_name=="Runner"}; abort("Runner group not found") unless g; %w[GemiusTracker.h GemiusTracker.m].each{|n| next if g.files.any?{|f| f.display_name==n}; r=g.new_reference(n); t.add_file_references([r]) unless n=="GemiusTracker.h"}; p.save'
+          ruby patch_xcodeproj.rb
 
       - name: Build iOS (release, no codesign)
         run: |

@@ -23,12 +23,10 @@ unless s.include?('weak_framework fix')
   s = s.gsub(/^(\s*flutter_additional_ios_build_settings\(target\))\s*$/) do
     $1 + <<-'PATCH'
 
-    # weak_framework fix + swift compatibility libs
+    # weak_framework fix (statinis link'as be frameworks integracijos)
     target.build_configurations.each { |config| config.build_settings['OTHER_CFLAGS'] = '$(inherited) -Wno-missing-template-arg-list-after-template-kw' }
     Dir.glob(File.join(File.dirname(__FILE__), 'Pods', 'Target Support Files', 'Pods-Runner', '*.xcconfig')).each do |f|
       c = File.read(f).gsub(/-weak_framework "?FirebaseFirestoreInternal"?/, '')
-      c = c.sub(/^OTHER_LDFLAGS = (.*)$/) { "#{$1} -lswiftCompatibility50 -lswiftCompatibility51 -lswiftCompatibility56 -lswiftCompatibilityConcurrency -lswiftCompatibilityDynamicReplacements" }
-      c << "\nLIBRARY_SEARCH_PATHS = $(inherited) \"$(TOOLCHAIN_DIR)/usr/lib/swift/$(PLATFORM_NAME)\" \"$(DT_TOOLCHAIN_DIR)/usr/lib/swift/$(PLATFORM_NAME)\""
       File.write(f, c)
     end
 PATCH
