@@ -138,6 +138,7 @@ jobs:
           sed -i '' 's/IPHONEOS_DEPLOYMENT_TARGET = 12.0/IPHONEOS_DEPLOYMENT_TARGET = 14.0/g' ios/Runner.xcodeproj/project.pbxproj
           perl -pi -e "s/^(platform :ios, '14\.0')$/$1\nuse_modular_headers!/" ios/Podfile
           grep -q use_modular_headers ios/Podfile || echo 'use_modular_headers!' >> ios/Podfile
+          perl -pi -e "s/^(\s*flutter_additional_ios_build_settings\(target\))$/$1\n    target.build_configurations.each { |config| config.build_settings['OTHER_CFLAGS'] = '\$(inherited) -Wno-missing-template-arg-list-after-template-kw' }/" ios/Podfile
           ruby -rxcodeproj -e 'p=Xcodeproj::Project.open("ios/Runner.xcodeproj"); t=p.targets.first; g=p.main_group.groups.detect{|gr| gr.display_name=="Runner"}; abort("Runner group not found") unless g; %w[GemiusTracker.h GemiusTracker.m].each{|n| next if g.files.any?{|f| f.display_name==n}; r=g.new_reference(n); t.add_file_references([r]) unless n=="GemiusTracker.h"}; p.save'
 
       - name: Build iOS (release, no codesign)
@@ -189,7 +190,7 @@ jobs:
         run: |
           cd demo-mobile/CollectorApp/ios
           pod install
-          xcodebuild -workspace CollectorApp.xcworkspace -scheme CollectorApp -configuration Release -sdk iphoneos -derivedDataPath build CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO -quiet
+          xcodebuild -workspace CollectorApp.xcworkspace -scheme CollectorApp -configuration Release -sdk iphoneos -derivedDataPath build CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO OTHER_CFLAGS='$(inherited) -Wno-missing-template-arg-list-after-template-kw' -quiet
           cd build/Build/Products/Release-iphoneos
           mkdir -p Payload
           cp -r CollectorApp.app Payload/
