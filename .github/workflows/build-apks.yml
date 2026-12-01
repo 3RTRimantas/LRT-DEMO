@@ -134,8 +134,8 @@ jobs:
           rm -rf android ios
           flutter create . --org com.demo --project-name reader_app --platforms ios --ios-language objc
           cp /tmp/demo-ios/AppDelegate.h /tmp/demo-ios/AppDelegate.m /tmp/demo-ios/GemiusTracker.h /tmp/demo-ios/GemiusTracker.m ios/Runner/
-          sed -i '' "s/platform :ios, '12.0'/platform :ios, '13.0'/" ios/Podfile
-          sed -i '' 's/IPHONEOS_DEPLOYMENT_TARGET = 12.0/IPHONEOS_DEPLOYMENT_TARGET = 13.0/g' ios/Runner.xcodeproj/project.pbxproj
+          sed -i '' "s|# platform :ios, '12.0'|platform :ios, '14.0'|" ios/Podfile
+          sed -i '' 's/IPHONEOS_DEPLOYMENT_TARGET = 12.0/IPHONEOS_DEPLOYMENT_TARGET = 14.0/g' ios/Runner.xcodeproj/project.pbxproj
           ruby -rxcodeproj -e 'p=Xcodeproj::Project.open("ios/Runner.xcodeproj"); t=p.targets.first; g=p.main_group.groups.detect{|gr| gr.display_name=="Runner"}; abort("Runner group not found") unless g; %w[GemiusTracker.h GemiusTracker.m].each{|n| next if g.files.any?{|f| f.display_name==n}; r=g.new_reference(n); t.add_file_references([r]) unless n=="GemiusTracker.h"}; p.save'
 
       - name: Build iOS (release, no codesign)
@@ -187,14 +187,13 @@ jobs:
         run: |
           cd demo-mobile/CollectorApp/ios
           pod install
-          cd ..
-          xcodebuild -workspace CollectorApp.xcworkspace -scheme CollectorApp -configuration Release -sdk iphoneos -derivedDataPath ios/build CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO -quiet
-          cd ios/build/Build/Products/Release-iphoneos
+          xcodebuild -workspace CollectorApp.xcworkspace -scheme CollectorApp -configuration Release -sdk iphoneos -derivedDataPath build CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO -quiet
+          cd build/Build/Products/Release-iphoneos
           mkdir -p Payload
           cp -r CollectorApp.app Payload/
           zip -qry CollectorApp.ipa Payload
-          mkdir -p ../../../../../../../ipa
-          mv CollectorApp.ipa ../../../../../../../ipa/
+          mkdir -p ../../../../../ipa
+          mv CollectorApp.ipa ../../../../../ipa/
 
       - uses: actions/upload-artifact@v4
         with:
