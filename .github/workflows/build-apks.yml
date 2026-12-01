@@ -112,3 +112,89 @@ jobs:
           name: collector-app-apk
           path: demo-mobile/CollectorApp/android/app/build/outputs/apk/release/app-release.apk
           if-no-files-found: error
+
+  reader-flutter-ipa:
+    name: Flutter reader IPA (unsigned)
+    runs-on: macos-14
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.24.5'
+          channel: stable
+          cache: true
+
+      - name: Scaffold iOS project with GemiusTracker
+        run: |
+          cd demo-mobile/reader_app_flutter
+          mkdir -p /tmp/demo-ios
+          cp ios/Runner/AppDelegate.h ios/Runner/AppDelegate.m ios/Runner/GemiusTracker.h ios/Runner/GemiusTracker.m /tmp/demo-ios/
+          rm -rf android ios
+          flutter create . --org com.demo --project-name reader_app --platforms ios --ios-language objc
+          cp /tmp/demo-ios/AppDelegate.h /tmp/demo-ios/AppDelegate.m /tmp/demo-ios/GemiusTracker.h /tmp/demo-ios/GemiusTracker.m ios/Runner/
+          ruby -rxcodeproj -e 'p=Xcodeproj::Project.open("ios/Runner.xcodeproj"); t=p.targets.first; g=p.main_group.groups.detect{|gr| gr.display_name=="Runner"}; abort("Runner group not found") unless g; %w[GemiusTracker.h GemiusTracker.m].each{|n| next if g.files.any?{|f| f.display_name==n}; r=g.new_reference(n); t.add_file_references([r]) unless n=="GemiusTracker.h"}; p.save'
+
+      - name: Build iOS (release, no codesign)
+        run: |
+          cd demo-mobile/reader_app_flutter
+          flutter pub get
+          flutter build ios --release --no-codesign
+          cd build/ios/iphoneos
+          mkdir -p Payload
+          cp -r Runner.app Payload/
+          zip -qry ReaderApp.ipa Payload
+          mkdir -p ../../../ipa
+          mv ReaderApp.ipa ../../../ipa/
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: reader-app-ipa
+          path: demo-mobile/reader_app_flutter/ipa/ReaderApp.ipa
+          if-no-files-found: error
+
+  collector-rn-ipa:
+    name: React Native collector IPA (unsigned)
+    runs-on: macos-14
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '18'
+
+      - name: Scaffold React Native project with demo sources
+        run: |
+          cd demo-mobile
+          npx --yes @react-native-community/cli@12.3.7 init CollectorApp --version 0.73.6 --skip-install --install-pods false
+          cd CollectorApp
+          DEMO=../collector_app_react_native
+          cp "$DEMO/App.tsx" App.tsx
+          cp "$DEMO/index.js" index.js
+          cp "$DEMO/tsconfig.json" .
+          cp -r "$DEMO/src" .
+          npm install react-native-auth0@^3.2.0 @react-native-firebase/app@^19.2.2 @react-native-firebase/firestore@^19.2.2 @react-native-firebase/analytics@^19.2.2 react-native-video@^6.2.1 react-native-track-player@^4.1.1 axios@^1.6.8 @react-native-async-storage/async-storage@^1.23.1 react-native-youtube-iframe@^2.3.0 react-native-webview@^13.2.2
+          npm install --save-dev typescript@^5.4.5 @types/react@^18.2.67
+          cp "$DEMO/ios/CollectorApp/GemiusModule.h" "$DEMO/ios/CollectorApp/GemiusModule.m" ios/CollectorApp/
+          ruby -rxcodeproj -e 'p=Xcodeproj::Project.open("ios/CollectorApp.xcodeproj"); t=p.targets.first; g=p.main_group.groups.detect{|gr| gr.display_name=="CollectorApp"}; abort("CollectorApp group not found") unless g; %w[GemiusModule.h GemiusModule.m].each{|n| next if g.files.any?{|f| f.display_name==n}; r=g.new_reference(n); t.add_file_references([r]) unless n=="GemiusModule.h"}; p.save'
+
+      - name: Build iOS (release, no codesign)
+        run: |
+          cd demo-mobile/CollectorApp/ios
+          pod install
+          cd ..
+          xcodebuild -workspace CollectorApp.xcworkspace -scheme CollectorApp -configuration Release -sdk iphoneos -derivedDataPath ios/build CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO -quiet
+          cd ios/build/Build/Products/Release-iphoneos
+          mkdir -p Payload
+          cp -r CollectorApp.app Payload/
+          zip -qry CollectorApp.ipa Payload
+          mkdir -p ../../../../../../../ipa
+          mv CollectorApp.ipa ../../../../../../../ipa/
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: collector-app-ipa
+          path: demo-mobile/CollectorApp/ipa/CollectorApp.ipa
+          if-no-files-found: error
