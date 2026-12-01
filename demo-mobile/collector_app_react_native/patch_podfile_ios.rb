@@ -23,6 +23,7 @@ unless s.include?('xcode26 fix')
 
     # xcode26 fix: -G flagas + swift compatibility bibliotekos
     installer.pods_project.targets.each do |target|
+      next unless target.respond_to?(:source_build_phase)
       target.source_build_phase.files.each do |file|
         next unless file.settings && file.settings['COMPILER_FLAGS']
         flags = file.settings['COMPILER_FLAGS'].split
