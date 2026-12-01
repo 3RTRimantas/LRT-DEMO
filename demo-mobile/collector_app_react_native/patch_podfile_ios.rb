@@ -15,4 +15,21 @@ unless s.include?("pod 'gRPC-Core'")
   end
 end
 
+unless s.include?('BoringSSL-GRPC fix')
+  s = s.gsub(/^(\s*__apply_Xcode_12_5_M1_post_install_workaround\(installer\))\s*$/) do
+    $1 + <<-'PATCH'
+
+  # BoringSSL-GRPC fix: -GCC_WARN_INHIBIT_ALL_WARNINGS flagas Xcode 26+ klaidingai skaitomas kaip -G
+  installer.pods_project.targets.each do |target|
+    target.source_build_phase.files.each do |file|
+      next unless file.settings && file.settings['COMPILER_FLAGS']
+      flags = file.settings['COMPILER_FLAGS'].split
+      cleaned = flags.reject { |flag| flag == '-G' || flag.start_with?('-GCC_WARN_INHIBIT_ALL') }
+      file.settings['COMPILER_FLAGS'] = cleaned.join(' ') unless cleaned == flags
+    end
+  end
+PATCH
+  end
+end
+
 File.write(podfile, s)
