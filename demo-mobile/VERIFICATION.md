@@ -90,3 +90,5 @@ macOS arm64 runneriu paklausuma didelis - kartais reikia keliu bandymu.
 Visi README technologijų žemėlapyje išvardinti reikalavimai rasti dekompiliuotose APK: ✅
 
 > IPA buildai: bandymas po GitHub macOS pajėgumų pertraukos (run 46723644279 atšauktas be runnerio).
+
+> Pakartotinis bandymas - macOS runner eile (run 46727401026 atsauktas be runnerio).
